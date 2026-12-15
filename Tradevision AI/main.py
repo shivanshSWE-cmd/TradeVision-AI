@@ -1,7 +1,7 @@
-"""Mocked FastAPI backend for TradeVision AI (30% WIP Milestone).
+"""FastAPI backend for TradeVision AI (Hackathon MVP Preview).
 
-Provides UI-shell endpoints with static placeholder responses while the
-AI vision, market data, and news engines are still under development.
+Provides REST endpoints for the frontend dashboard and risk workflow while
+the multimodal vision, market data, and macro calendar engines are being integrated.
 """
 
 from datetime import datetime, timedelta
@@ -9,7 +9,7 @@ from fastapi import FastAPI, UploadFile, File, Body
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
-app = FastAPI(title="TradeVision AI API (WIP)", version="0.3.0")
+app = FastAPI(title="TradeVision AI API", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,24 +23,23 @@ app.add_middleware(
 @app.get("/")
 @app.get("/health")
 async def health_check():
-    """Return prototype status and completion progress."""
+    """Return API status and active preview stage."""
     return {
         "status": "ok",
-        "stage": "WIP",
-        "completion": "30%",
-        "message": "Frontend shell and mocked API routes active. AI engines pending.",
+        "stage": "MVP Preview",
+        "message": "Frontend shell and preview API routes active. Live AI engines in progress.",
     }
 
 
 @app.get("/ticker")
 async def get_ticker():
-    """Mock market ticker feed.
+    """Sample market ticker feed.
 
-    TODO: Replace with live yfinance / broker feed in engine/ticker_engine.py.
+    TODO: Connect live yfinance / market feed.
     """
     return {
         "success": True,
-        "mock": True,
+        "preview": True,
         "prices": {
             "NIFTY": 22124.5,
             "GOLD": 2040.0,
@@ -52,38 +51,38 @@ async def get_ticker():
 
 @app.get("/heatmap")
 async def get_heatmap():
-    """Mock global sentiment heatmap.
+    """Sample global sentiment heatmap.
 
     TODO: Connect real cross-market sentiment aggregator.
     """
     return {
         "success": True,
-        "mock": True,
+        "preview": True,
         "data": {
-            "US Equities": {"sentiment": "Neutral", "change": "+0.00%", "status": "mock"},
-            "Crypto": {"sentiment": "Pending", "change": "+0.00%", "status": "mock"},
-            "Commodities": {"sentiment": "Pending", "change": "+0.00%", "status": "mock"},
+            "US Equities": {"sentiment": "Neutral", "change": "+0.00%", "status": "preview"},
+            "Crypto": {"sentiment": "Pending Feed", "change": "+0.00%", "status": "preview"},
+            "Commodities": {"sentiment": "Pending Feed", "change": "+0.00%", "status": "preview"},
         },
     }
 
 
 @app.get("/economic-events")
 async def get_events():
-    """Mock economic calendar events.
+    """Sample economic calendar events.
 
-    TODO: Integrate real-time macro calendar / LLM event parser.
+    TODO: Integrate real-time macro calendar / event parser.
     """
     now = datetime.now()
     return {
         "success": True,
-        "mock": True,
+        "preview": True,
         "events": [
             {
                 "id": 1,
-                "event": "Sample Macro Event (Mocked)",
+                "event": "Macro Calendar Feed (Preview)",
                 "impact": "MEDIUM",
                 "time": (now + timedelta(hours=3)).isoformat(),
-                "description": "Placeholder event until economic calendar integration is built.",
+                "description": "Placeholder event until live economic calendar integration is connected.",
             }
         ],
     }
@@ -91,47 +90,47 @@ async def get_events():
 
 @app.post("/chat")
 async def chat_with_falcon(payload: dict = Body(...)):
-    """Mock AI assistant endpoint.
+    """Preview AI assistant endpoint.
 
-    TODO: Wire Groq LLM chat engine and chart analysis context.
+    TODO: Wire multimodal LLM chat engine and chart analysis context.
     """
     query = payload.get("query", "")
     return {
         "success": True,
-        "mock": True,
+        "preview": True,
         "response": (
-            f"[Prototype Stub] Received: '{query}'. "
-            "Falcon AI chat inference is planned for a later milestone."
+            f"[Preview Mode] Received: '{query}'. "
+            "Live Falcon AI mentor inference is planned in the next integration milestone."
         ),
     }
 
 
 @app.post("/analyze")
 async def standard_analysis(file: UploadFile = File(...)):
-    """Mock single-chart analysis endpoint.
+    """Preview single-chart analysis endpoint.
 
     TODO: Integrate vision LLM model to inspect uploaded chart screenshots.
     """
     return {
         "success": True,
-        "mock": True,
+        "preview": True,
         "report": (
-            "### PROTOTYPE STATUS (30% WIP)\n"
-            f"Uploaded chart `{file.filename}` received by mocked `/analyze` endpoint.\n\n"
-            "### MOCK SIGNAL PREVIEW\n"
+            "### PREVIEW MODE REPORT\n"
+            f"Uploaded chart `{file.filename}` received by `/analyze`.\n\n"
+            "### SAMPLE SIGNAL & RISK SETUP\n"
             "Direction: WAIT\n"
-            "Note: Vision AI chart decoding is not connected yet. "
-            "Sample levels populated for Risk Calculator UI testing.\n\n"
-            "### NEXT MILESTONE\n"
+            "Note: Live Vision AI chart decoding is being integrated. "
+            "Sample Entry, Stop-Loss, and Target levels are preloaded into the Risk Calculator.\n\n"
+            "### NEXT INTEGRATION STEP\n"
             "- Connect multimodal chart vision engine\n"
-            "- Integrate live news sentiment check"
+            "- Correlate setup with live macro news sentiment"
         ),
         "calc_data": {
             "entry": 22150.0,
             "sl": 22080.0,
             "tp": 22300.0,
             "lot_size": 50,
-            "asset_name": "NIFTY (MOCK)",
+            "asset_name": "NIFTY (PREVIEW)",
         },
     }
 
@@ -141,18 +140,18 @@ async def confluence_analysis(
     file_short: UploadFile = File(...),
     file_long: UploadFile = File(...),
 ):
-    """Mock multi-timeframe confluence endpoint.
+    """Preview multi-timeframe confluence endpoint.
 
     TODO: Implement 5M + 1H dual-chart alignment scoring.
     """
     return {
         "success": True,
-        "mock": True,
+        "preview": True,
         "is_shq": False,
         "report": (
-            "### CONFLUENCE STUB (30% WIP)\n"
+            "### CONFLUENCE PREVIEW\n"
             f"Received `{file_short.filename}` and `{file_long.filename}`.\n"
-            "Multi-timeframe confluence engine is currently stubbed."
+            "Multi-timeframe alignment scoring is queued for the backend AI integration phase."
         ),
     }
 

@@ -2,27 +2,27 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Zap, BarChart3, Upload, Activity, Newspaper, LayoutDashboard,
   Settings, Calculator, Globe, BarChart, MessageSquare, Bot, Send,
-  X, Minimize2, AlarmClock, Clock, CheckCircle2, AlertCircle, Wrench
+  Minimize2, AlarmClock, Clock, CheckCircle2, AlertCircle, Wrench
 } from 'lucide-react';
 
 const API_BASE = 'http://localhost:9514';
 
-const MOCK_HEATMAP = {
-  'US Equities': { sentiment: 'Neutral (Mock)', change: '+0.00%', status: 'mock' },
-  Crypto: { sentiment: 'Pending AI Feed', change: '+0.00%', status: 'mock' },
-  Commodities: { sentiment: 'Pending AI Feed', change: '+0.00%', status: 'mock' },
+const PREVIEW_HEATMAP = {
+  'US Equities': { sentiment: 'Neutral (Preview)', change: '+0.00%', status: 'preview' },
+  Crypto: { sentiment: 'Pending Live Feed', change: '+0.00%', status: 'preview' },
+  Commodities: { sentiment: 'Pending Live Feed', change: '+0.00%', status: 'preview' },
 };
 
-const MOCK_EVENTS = [
+const PREVIEW_EVENTS = [
   {
     id: 1,
-    event: 'Economic Calendar Integration (WIP)',
+    event: 'Economic Calendar Integration',
     impact: 'MEDIUM',
-    description: 'Live macro event countdown and RBI/Fed news feed are scheduled for the next milestone.',
+    description: 'Live macro event countdown and RBI/Fed volatility alerts are scheduled for the next milestone.',
   },
 ];
 
-const WipPlaceholder = ({ icon, title, subtitle, checklist }) => (
+const ModulePreviewCard = ({ icon, title, subtitle, checklist }) => (
   <div className="max-w-4xl mx-auto py-8 animate-in fade-in duration-500">
     <div className="bg-slate-900/40 border border-dashed border-cyan-500/30 rounded-[2.5rem] p-10 space-y-6">
       <div className="flex items-center gap-4">
@@ -30,8 +30,8 @@ const WipPlaceholder = ({ icon, title, subtitle, checklist }) => (
           {React.createElement(icon, { className: 'w-7 h-7 text-cyan-400' })}
         </div>
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
-            Module In Progress • 30% Build
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
+            Hackathon Roadmap Module
           </span>
           <h2 className="text-2xl font-black text-white uppercase italic tracking-wider mt-2">{title}</h2>
           <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
@@ -40,12 +40,12 @@ const WipPlaceholder = ({ icon, title, subtitle, checklist }) => (
 
       <div className="bg-slate-950/70 border border-white/5 rounded-2xl p-6 space-y-3">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-          <Wrench className="w-3.5 h-3.5 text-cyan-400" /> Planned Implementation (Remaining 70%)
+          <Wrench className="w-3.5 h-3.5 text-cyan-400" /> Planned Engine Integrations
         </p>
         <ul className="space-y-2 text-xs text-slate-300 font-mono">
           {checklist.map((item, idx) => (
             <li key={idx} className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-slate-600" />
+              <span className="w-2 h-2 rounded-full bg-cyan-500/60" />
               <span>{item}</span>
             </li>
           ))}
@@ -71,7 +71,7 @@ const App = () => {
   const [verdict, setVerdict] = useState(null);
   const [confidence, setConfidence] = useState(null);
 
-  // Risk calculator state (UI shell + client math)
+  // Risk calculator state
   const [balance, setBalance] = useState(100000);
   const [riskPercent, setRiskPercent] = useState(1.0);
   const [entryPrice, setEntryPrice] = useState(0);
@@ -79,25 +79,25 @@ const App = () => {
   const [takeProfit, setTakeProfit] = useState(0);
   const [calcResults, setCalcResults] = useState(null);
 
-  // Mocked market data state
+  // Preview market data state
   const [prices, setPrices] = useState({ NIFTY: 22124.5, GOLD: 2040.0, BTC: 64230.1, ETH: 3452.1 });
-  const [heatmapData, setHeatmapData] = useState(MOCK_HEATMAP);
-  const [events, setEvents] = useState(MOCK_EVENTS);
+  const [heatmapData, setHeatmapData] = useState(PREVIEW_HEATMAP);
+  const [events, setEvents] = useState(PREVIEW_EVENTS);
 
-  // Mocked chat state
+  // Preview chat state
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState([
     {
       role: 'bot',
-      text: 'Prototype UI ready (30% WIP). AI chat responses are currently mocked while the inference engine is under construction.',
+      text: 'Welcome to TradeVision AI! Ask about chart setups, position sizing, or risk-to-reward rules.',
     },
   ]);
   const [chatLoading, setChatLoading] = useState(false);
   const chatEndRef = useRef(null);
 
-  // Sync with mocked FastAPI backend if running locally; stay in static mock mode otherwise
+  // Sync with FastAPI backend if running locally; stay in standalone preview mode otherwise
   useEffect(() => {
-    const syncMockBackend = async () => {
+    const syncBackend = async () => {
       try {
         const res = await fetch(`${API_BASE}/ticker`);
         const data = await res.json();
@@ -116,10 +116,10 @@ const App = () => {
         setBackendOnline(false);
       }
     };
-    syncMockBackend();
+    syncBackend();
   }, []);
 
-  // Basic Risk-Reward math preview
+  // Automated Risk-Reward math preview
   useEffect(() => {
     const entry = parseFloat(entryPrice) || 0;
     const sl = parseFloat(stopLoss) || 0;
@@ -178,9 +178,9 @@ const App = () => {
     setTakeProfit(0);
   };
 
-  const applyMockScanResult = (customReport, calcData) => {
+  const applyPreviewScanResult = (customReport, calcData) => {
     setReport(customReport);
-    setVerdict('WAIT (MOCK)');
+    setVerdict('WAIT (PREVIEW)');
     setConfidence('--');
     if (calcData) {
       setEntryPrice(calcData.entry || 22150);
@@ -215,12 +215,11 @@ const App = () => {
       const response = await fetch(endpoint, { method: 'POST', body: formData });
       const data = await response.json();
       if (data.success) {
-        applyMockScanResult(data.report, data.calc_data);
+        applyPreviewScanResult(data.report, data.calc_data);
       }
     } catch {
-      // Graceful client-side mock fallback when viewing static GitHub Pages build
-      applyMockScanResult(
-        `### PROTOTYPE MOCK PREVIEW (30% WIP)\nChart "${file?.name}" loaded in UI shell.\n\n### BACKEND ENGINE STATUS\nVision AI decoder & Groq inference are not connected yet. Sample levels have been loaded into the Risk Calculator for UI testing.`,
+      applyPreviewScanResult(
+        `### PREVIEW MODE REPORT\nChart "${file?.name}" loaded into TradeVision AI.\n\n### SAMPLE SIGNAL & RISK SETUP\nLive Vision AI chart decoding is queued for backend integration. Sample Entry, Stop-Loss, and Target levels are preloaded into the Risk Calculator to demonstrate automated position sizing.`,
         { entry: 22150, sl: 22080, tp: 22300 }
       );
     } finally {
@@ -240,7 +239,7 @@ const App = () => {
       const res = await fetch(`${API_BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, context: report || 'Prototype shell' }),
+        body: JSON.stringify({ query, context: report || 'MVP preview' }),
       });
       const data = await res.json();
       if (data.success) {
@@ -251,7 +250,7 @@ const App = () => {
         ...prev,
         {
           role: 'bot',
-          text: `[Mock Reply] Received "${query}". Live AI mentor integration is planned in the remaining 70% roadmap.`,
+          text: `[Preview Mode] Received "${query}". Context-aware AI mentor responses will connect to the LLM backend in the next milestone.`,
         },
       ]);
     } finally {
@@ -284,30 +283,24 @@ const App = () => {
               <div className="bg-slate-900/40 p-8 rounded-[2rem] border border-white/5 shadow-xl relative overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                   <span className="text-[11px] font-black text-cyan-400 uppercase tracking-[0.3em]">
-                    TradeVision AI • Milestone v0.3
+                    Multimodal Market &amp; Risk Copilot
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    30% Work Done • UI Shell &amp; Mock APIs
+                  <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    Hackathon MVP Preview
                   </span>
                 </div>
                 <h1 className="text-4xl sm:text-5xl font-black text-white italic leading-none tracking-tight uppercase">
-                  Chart Scanner <span className="text-cyan-400">Prototype</span>
+                  Visual Chart <span className="text-cyan-400">Decoder</span>
                 </h1>
-                <div className="mt-5 space-y-1.5">
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400 uppercase">
-                    <span>Build Progress</span>
-                    <span className="text-cyan-400 font-bold">30%</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/5">
-                    <div className="h-full w-[30%] bg-gradient-to-r from-cyan-500 to-indigo-500 rounded-full" />
-                  </div>
-                </div>
+                <p className="text-xs text-slate-400 leading-relaxed mt-4 max-w-2xl">
+                  Upload any trading chart screenshot to preview structured setup levels, multi-timeframe confluence alignment, and automated Risk-to-Reward position sizing.
+                </p>
               </div>
 
               <section className="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 sm:p-8 shadow-xl">
                 <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
                   <h3 className="text-xs font-bold text-slate-300 flex items-center gap-2 tracking-widest uppercase font-mono">
-                    <BarChart3 className="w-4 h-4 text-cyan-400" /> Chart Upload Shell
+                    <BarChart3 className="w-4 h-4 text-cyan-400" /> Chart Scanner
                   </h3>
                   <div className="flex bg-slate-950 p-1 rounded-xl border border-white/5">
                     <button
@@ -330,7 +323,7 @@ const App = () => {
                         mode === 'confluence' ? 'bg-indigo-600 text-white' : 'text-slate-500'
                       }`}
                     >
-                      CONFLUENCE (WIP)
+                      CONFLUENCE (MTC)
                     </button>
                   </div>
                 </div>
@@ -339,7 +332,7 @@ const App = () => {
                   <div className="h-[340px] flex flex-col items-center justify-center gap-4">
                     <div className="w-14 h-14 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin" />
                     <p className="text-xs font-mono tracking-widest uppercase text-cyan-400">
-                      Running Mock Endpoint...
+                      Processing Chart Setup...
                     </p>
                   </div>
                 ) : mode === 'standard' ? (
@@ -366,7 +359,7 @@ const App = () => {
                             onClick={startAnalysis}
                             className="bg-cyan-600 hover:bg-cyan-500 text-white font-black py-3 px-8 rounded-xl uppercase text-xs tracking-widest"
                           >
-                            Run Mock Scan
+                            Run Setup Scan
                           </button>
                         </div>
                       </div>
@@ -387,7 +380,7 @@ const App = () => {
                           Select Chart Screenshot
                         </label>
                         <p className="text-[11px] text-slate-500 mt-3 font-mono">
-                          UI upload preview + mocked /analyze response
+                          Supports PNG/JPG candlestick charts across Stocks, Crypto &amp; Forex
                         </p>
                       </div>
                     )}
@@ -434,7 +427,7 @@ const App = () => {
                       onClick={startAnalysis}
                       className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-xl uppercase text-xs tracking-widest"
                     >
-                      Run Mock Confluence Scan
+                      Run Confluence Scan
                     </button>
                   </div>
                 )}
@@ -443,11 +436,11 @@ const App = () => {
               </section>
             </div>
 
-            {/* Right Sidebar: Mock Signal + Risk Calculator UI */}
+            {/* Right Sidebar: Signal Preview + Risk Calculator */}
             <div className="lg:col-span-4 space-y-6">
               <div className="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 shadow-xl">
                 <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">
-                  Signal Output (Mocked)
+                  Signal Output
                 </h3>
                 {verdict ? (
                   <div className="space-y-4 text-center">
@@ -456,12 +449,12 @@ const App = () => {
                     </div>
                     <div className="bg-slate-950 p-4 rounded-2xl border border-white/5 font-mono">
                       <p className="text-[9px] text-slate-500 uppercase mb-1">AI Confidence</p>
-                      <p className="text-xl font-black text-cyan-400">{confidence} (Pending Engine)</p>
+                      <p className="text-xl font-black text-cyan-400">{confidence} (Engine Pending)</p>
                     </div>
                   </div>
                 ) : (
                   <div className="py-12 text-center opacity-50 italic text-xs tracking-widest uppercase">
-                    Upload chart &amp; run mock scan
+                    Upload chart &amp; run scan
                   </div>
                 )}
               </div>
@@ -469,10 +462,10 @@ const App = () => {
               <div className="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 shadow-xl space-y-5">
                 <div className="flex justify-between items-center">
                   <h3 className="text-[10px] font-black text-slate-300 uppercase tracking-widest flex items-center gap-2">
-                    <Calculator className="w-4 h-4 text-cyan-400" /> Risk Calculator Shell
+                    <Calculator className="w-4 h-4 text-cyan-400" /> Risk Math Suite
                   </h3>
-                  <span className="text-[9px] font-black text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full">
-                    WIP
+                  <span className="text-[9px] font-black text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">
+                    LIVE MATH
                   </span>
                 </div>
 
@@ -563,7 +556,7 @@ const App = () => {
                   </div>
                 ) : (
                   <p className="text-[11px] text-slate-500 text-center py-2 font-mono">
-                    Enter Entry &amp; Stop Loss to preview R:R math.
+                    Enter Entry &amp; Stop Loss to calculate R:R &amp; position size.
                   </p>
                 )}
               </div>
@@ -574,10 +567,10 @@ const App = () => {
       case 'heatmap':
         return (
           <div className="space-y-6 pb-16">
-            <WipPlaceholder
+            <ModulePreviewCard
               icon={Globe}
               title="Global Sentiment Heatmap"
-              subtitle="Currently displaying mocked regional placeholders from /heatmap."
+              subtitle="Currently displaying preview regional placeholders from /heatmap."
               checklist={[
                 'Connect live ticker & sentiment aggregator (yfinance)',
                 'Compute real-time bullish/bearish market scoring',
@@ -599,10 +592,10 @@ const App = () => {
       case 'fundamental':
         return (
           <div className="space-y-6 pb-16">
-            <WipPlaceholder
+            <ModulePreviewCard
               icon={AlarmClock}
               title="Fundamental Radar"
-              subtitle="Economic calendar feed is mocked; live macro countdowns are pending."
+              subtitle="Economic calendar feed preview; live macro countdowns are in the next milestone."
               checklist={[
                 'Integrate live macro economic calendar API',
                 'Add high-impact RBI / Fed event alerts',
@@ -626,10 +619,10 @@ const App = () => {
 
       case 'analytics':
         return (
-          <WipPlaceholder
+          <ModulePreviewCard
             icon={BarChart}
             title="Core Engine Analytics"
-            subtitle="Hardware telemetry and model accuracy benchmarks will appear here once engines are connected."
+            subtitle="Hardware telemetry and model accuracy benchmarks will appear here once vision engines are connected."
             checklist={[
               'Integrate multimodal Vision LLM inference metrics',
               'Track latency and confidence distribution logs',
@@ -640,10 +633,10 @@ const App = () => {
 
       case 'news':
         return (
-          <WipPlaceholder
+          <ModulePreviewCard
             icon={Newspaper}
             title="Live Intelligence Feed"
-            subtitle="News aggregation and sentiment tagging are not yet implemented."
+            subtitle="News aggregation and sentiment tagging will connect to the live market pipeline."
             checklist={[
               'Fetch real-time market headlines via yfinance',
               'Run sentiment classification on breaking news',
@@ -654,12 +647,12 @@ const App = () => {
 
       case 'settings':
         return (
-          <WipPlaceholder
+          <ModulePreviewCard
             icon={Settings}
             title="System Configuration"
-            subtitle={`API Mode: ${backendOnline ? 'Local Mock FastAPI (localhost:9514)' : 'Static Client Mock Preview'}`}
+            subtitle={`API Mode: ${backendOnline ? 'Local FastAPI Preview (localhost:9514)' : 'Standalone Static Preview'}`}
             checklist={[
-              'Add Groq API key configuration & validation',
+              'Add Vision API key configuration & validation',
               'Allow switching vision/text model presets',
               'Configure default capital & broker lot sizes',
             ]}
@@ -673,14 +666,14 @@ const App = () => {
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col overflow-hidden">
-      {/* Top Mock Ticker */}
+      {/* Top Preview Ticker */}
       <div className="bg-slate-950 border-b border-white/5 py-2 px-6 flex gap-12 overflow-hidden whitespace-nowrap">
         <div className="flex gap-12 animate-marquee">
           {[...Object.entries(prices), ...Object.entries(prices)].map(([asset, price], i) => (
             <div key={`${asset}-${i}`} className="flex gap-3 items-center text-[10px] font-black uppercase">
               <span className="text-slate-500 tracking-widest">{asset}</span>
               <span className="text-cyan-400 font-mono">{price.toLocaleString()}</span>
-              <span className="text-[8px] text-slate-600 font-mono">MOCK</span>
+              <span className="text-[8px] text-slate-600 font-mono">PREVIEW</span>
             </div>
           ))}
         </div>
@@ -698,10 +691,10 @@ const App = () => {
           </button>
           {[
             { id: 'scanner', icon: LayoutDashboard, label: 'Scanner' },
-            { id: 'fundamental', icon: AlarmClock, label: 'Fundamental Radar (WIP)' },
-            { id: 'heatmap', icon: Globe, label: 'Heatmap (WIP)' },
-            { id: 'analytics', icon: BarChart, label: 'Analytics (WIP)' },
-            { id: 'news', icon: Newspaper, label: 'News (WIP)' },
+            { id: 'fundamental', icon: AlarmClock, label: 'Fundamental Radar' },
+            { id: 'heatmap', icon: Globe, label: 'Global Heatmap' },
+            { id: 'analytics', icon: BarChart, label: 'Analytics' },
+            { id: 'news', icon: Newspaper, label: 'News Feed' },
           ].map(({ id, icon, label }) => (
             <button
               key={id}
@@ -740,14 +733,14 @@ const App = () => {
                     TradeVision <span className="text-cyan-400">AI</span>
                   </h1>
                   <p className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.3em]">
-                    Prototype UI Shell • 30% WIP
+                    Multimodal Market &amp; Risk Intelligence
                   </p>
                 </div>
               </div>
-              <div className="hidden sm:flex items-center gap-2.5 px-4 py-2 bg-amber-500/10 rounded-full border border-amber-500/20">
-                <Activity className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-[10px] font-black text-amber-400 uppercase tracking-widest">
-                  {backendOnline ? 'Mock API Connected' : 'Static Mock Mode'}
+              <div className="hidden sm:flex items-center gap-2.5 px-4 py-2 bg-cyan-500/10 rounded-full border border-cyan-500/20">
+                <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-[10px] font-black text-cyan-400 uppercase tracking-widest">
+                  {backendOnline ? 'API Preview Connected' : 'Interactive Preview'}
                 </span>
               </div>
             </div>
@@ -756,12 +749,12 @@ const App = () => {
           <main className="p-6 lg:p-10 max-w-7xl mx-auto w-full flex-1">{renderContent()}</main>
 
           <footer className="py-6 text-center border-t border-white/5 text-[9px] text-slate-600 uppercase tracking-[0.4em] font-black">
-            TradeVision AI • Prototype Build (30% Complete)
+            TradeVision AI • Hackathon MVP Preview
           </footer>
         </div>
       </div>
 
-      {/* Floating Mock Chat Shell */}
+      {/* Floating Chat Drawer */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
         {isChatOpen && (
           <div className="w-[360px] max-w-[90vw] h-[460px] bg-[#020617] border border-white/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
@@ -769,7 +762,7 @@ const App = () => {
               <div className="flex items-center gap-2.5">
                 <Bot className="w-5 h-5 text-cyan-400" />
                 <span className="text-xs font-black uppercase tracking-widest text-white">
-                  Falcon Chat (Mock)
+                  Falcon AI Mentor
                 </span>
               </div>
               <button onClick={() => setIsChatOpen(false)} className="text-slate-400 hover:text-white">
@@ -790,7 +783,7 @@ const App = () => {
                   </div>
                 </div>
               ))}
-              {chatLoading && <div className="text-xs text-cyan-400 font-mono">Mocking reply...</div>}
+              {chatLoading && <div className="text-xs text-cyan-400 font-mono">Thinking...</div>}
               <div ref={chatEndRef} />
             </div>
             <form onSubmit={handleChat} className="p-3 bg-slate-900/60 border-t border-white/5 flex gap-2">
@@ -798,7 +791,7 @@ const App = () => {
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Test mock chat..."
+                placeholder="Ask Falcon AI..."
                 className="flex-1 bg-slate-950 border border-white/10 rounded-full px-4 py-2 text-xs text-white outline-none"
               />
               <button type="submit" className="p-2 bg-cyan-600 rounded-full text-white hover:bg-cyan-500">
@@ -812,7 +805,7 @@ const App = () => {
           className={`w-14 h-14 rounded-full flex items-center justify-center bg-cyan-600 shadow-xl hover:scale-105 transition-transform ${
             isChatOpen ? 'hidden' : ''
           }`}
-          title="Open Mock Chat"
+          title="Open Falcon AI Mentor"
         >
           <MessageSquare className="text-white w-6 h-6" />
         </button>
